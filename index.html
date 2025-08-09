@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Tracker</title>
+    <link href="https://fonts.googleapis.com/css?family=Roboto+Mono" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Droid+Serif" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: 'hsl(var(--background))',
+                        foreground: 'hsl(var(--foreground))',
+                        primary: {
+                            DEFAULT: 'hsl(var(--primary))',
+                            foreground: 'hsl(var(--primary-foreground))'
+                        },
+                        secondary: {
+                            DEFAULT: 'hsl(var(--secondary))',
+                            foreground: 'hsl(var(--secondary-foreground))'
+                        },
+                        destructive: {
+                            DEFAULT: 'hsl(var(--destructive))',
+                            foreground: 'hsl(var(--destructive-foreground))'
+                        },
+                        muted: {
+                            DEFAULT: 'hsl(var(--muted))',
+                            foreground: 'hsl(var(--muted-foreground))'
+                        },
+                        accent: {
+                            DEFAULT: 'hsl(var(--accent))',
+                            foreground: 'hsl(var(--accent-foreground))'
+                        },
+                        popover: {
+                            DEFAULT: 'hsl(var(--popover))',
+                            foreground: 'hsl(var(--popover-foreground))'
+                        },
+                        card: {
+                            DEFAULT: 'hsl(var(--card))',
+                            foreground: 'hsl(var(--card-foreground))'
+                        },
+                        border: 'hsl(var(--border))',
+                        input: 'hsl(var(--input))',
+                        ring: 'hsl(var(--ring))'
+                    },
+                    borderRadius: {
+                        lg: 'var(--radius)',
+                        md: 'calc(var(--radius) - 2px)',
+                        sm: 'calc(var(--radius) - 4px)'
+                    },
+                    backgroundImage: {
+                        'gradient-linear': 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+                    },
+                    boxShadow: {
+                        'glassy': '0 4px 30px rgba(0, 0, 0, 0.1)',
+                    },
+                    fontFamily: {
+                        serif: ['Droid Serif', 'serif'],
+                        mono: ['Roboto Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --background: 0 0% 100%;
+            --foreground: 222.2 84% 4.9%;
+            --card: 0 0% 100%;
+            --card-foreground: 222.2 84% 4.9%;
+            --popover: 0 0% 100%;
+            --popover-foreground: 222.2 84% 4.9%;
+            --primary: 222.2 47.4% 11.2%;
+            --primary-foreground: 210 40% 98%;
+            --secondary: 210 40% 96.1%;
+            --secondary-foreground: 222.2 47.4% 11.2%;
+            --muted: 210 40% 96.1%;
+            --muted-foreground: 215.4 16.3% 46.9%;
+            --accent: 210 40% 96.1%;
+            --accent-foreground: 222.2 47.4% 11.2%;
+            --destructive: 0 84.2% 60.2%;
+            --destructive-foreground: 210 40% 98%;
+            --border: 214.3 31.8% 91.4%;
+            --input: 214.3 31.8% 91.4%;
+            --ring: 222.2 84% 4.9%;
+            --radius: 0.5rem;
+        }
+
+        .dark {
+            --background: 222.2 84% 4.9%;
+            --foreground: 210 40% 98%;
+            --card: 222.2 84% 4.9%;
+            --card-foreground: 210 40% 98%;
+            --popover: 222.2 84% 4.9%;
+            --popover-foreground: 210 40% 98%;
+            --primary: 210 40% 98%;
+            --primary-foreground: 222.2 47.4% 11.2%;
+            --secondary: 217.2 32.6% 17.5%;
+            --secondary-foreground: 210 40% 98%;
+            --muted: 217.2 32.6% 17.5%;
+            --muted-foreground: 215 20.2% 65.1%;
+            --accent: 217.2 32.6% 17.5%;
+            --accent-foreground: 210 40% 98%;
+            --destructive: 0 62.8% 30.6%;
+            --destructive-foreground: 210 40% 98%;
+            --border: 217.2 32.6% 17.5%;
+            --input: 217.2 32.6% 17.5%;
+            --ring: 212.7 26.8% 83.9%;
+        }
+
+        * {
+            @apply border-border;
+        }
+
+        body {
+            @apply bg-gradient-linear text-foreground font-serif;
+        }
+
+        .glassy {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-button {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .status-button.selected {
+            @apply bg-black text-white scale-105;
+        }
+
+        .status-button:hover {
+            @apply scale-105 shadow-md bg-black text-white;
+        }
+
+        .status-tag {
+            @apply px-2 py-1 rounded text-sm cursor-pointer;
+        }
+
+        .status-Applied {
+            @apply bg-blue-200 text-blue-800;
+        }
+
+        .status-Interviewed {
+            @apply bg-yellow-200 text-yellow-800;
+        }
+
+        .status-Rejected {
+            @apply bg-red-200 text-red-800;
+        }
+
+        .status-Offer {
+            @apply bg-green-200 text-green-800;
+        }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            @apply shadow-xl scale-105;
+        }
+
+        .intro__divider {
+            width: 50px;
+            height: 2px;
+            background: #000;
+            margin: 20px auto;
+        }
+
+        button:hover {
+            @apply bg-gray-700 text-white;
+        }
+    </style>
+</head>
+<body class="antialiased grid grid-cols-1 md:grid-cols-5 gap-4 p-4">
+    <header class="md:col-span-2 glassy rounded-lg p-4">
+        <h1 class="text-4xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent font-mono">Job Application Tracker</h1>
+        <p class="intro__sentence">Track your job applications with style.</p>
+        <div class="intro__divider"></div>
+        <form id="appForm" class="space-y-4">
+            <input type="text" id="company" placeholder="Company Name" required class="flex h-10 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 backdrop-blur-sm">
+            <input type="text" id="position" placeholder="Position" required class="flex h-10 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 backdrop-blur-sm">
+            <input type="date" id="date" required class="flex h-10 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 backdrop-blur-sm">
+            <div id="statusButtons" class="flex space-x-2">
+                <button type="button" data-status="Applied" class="status-button flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2 selected">Applied</button>
+                <button type="button" data-status="Interviewed" class="status-button flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2">Interviewed</button>
+                <button type="button" data-status="Rejected" class="status-button flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2">Rejected</button>
+                <button type="button" data-status="Offer" class="status-button flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2">Offer</button>
+            </div>
+            <button type="submit" id="submitBtn" class="w-full inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 hover:scale-105 transition-transform">Add Application</button>
+        </form>
+    </header>
+    <div id="appsGrid" class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    <dialog id="statusModal" class="glassy p-6 rounded-lg backdrop-blur-md">
+        <h3 class="text-lg font-bold mb-4">Change Status</h3>
+        <div class="flex space-x-2 mb-4">
+            <button type="button" data-status="Applied" class="status-button flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2">Applied</button>
+            <button type="button" data-status="Interviewed" class="status-button flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2">Interviewed</button>
+            <button type="button" data-status="Rejected" class="status-button flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2">Rejected</button>
+            <button type="button" data-status="Offer" class="status-button flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2">Offer</button>
+        </div>
+        <div class="flex justify-end space-x-2">
+            <button onclick="updateStatus()" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">Save</button>
+            <button onclick="document.getElementById('statusModal').close()" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2">Cancel</button>
+        </div>
+    </dialog>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let applications = JSON.parse(localStorage.getItem('applications')) || [];
+            let currentEditIndex = -1;
+            let selectedStatus = 'Applied';
+            let currentStatusIndex = -1;
+
+            const form = document.getElementById('appForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const appsGrid = document.getElementById('appsGrid');
+            const statusModal = document.getElementById('statusModal');
+            const formStatusButtons = document.querySelectorAll('#statusButtons button');
+            const modalStatusButtons = statusModal.querySelectorAll('button[data-status]');
+
+            const statusColors = {
+                'Applied': 'status-Applied',
+                'Interviewed': 'status-Interviewed',
+                'Rejected': 'status-Rejected',
+                'Offer': 'status-Offer'
+            };
+
+            formStatusButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    formStatusButtons.forEach(btn => btn.classList.remove('selected'));
+                    button.classList.add('selected');
+                    selectedStatus = button.dataset.status;
+                });
+            });
+
+            modalStatusButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    modalStatusButtons.forEach(btn => btn.classList.remove('selected'));
+                    button.classList.add('selected');
+                });
+            });
+
+            function renderCards() {
+                appsGrid.innerHTML = '';
+                applications.forEach((app, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card glassy p-6 rounded-lg';
+                    card.innerHTML = `
+                        <h2 class="text-2xl font-bold mb-2 font-mono">${app.company}</h2>
+                        <p class="mb-1">Position: ${app.position}</p>
+                        <p class="mb-1">Date Applied: ${app.date}</p>
+                        <div class="mb-4">Status: <span class="status-tag ${statusColors[app.status]}" onclick="showStatusModal(${index})">${app.status}</span></div>
+                        <div class="flex space-x-2">
+                            <button class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2 hover:scale-105 transition-transform" onclick="showStatusModal(${index})">Edit</button>
+                            <button class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-destructive text-destructive-foreground hover:bg-destructive/90 h-10 px-4 py-2 hover:scale-105 transition-transform" onclick="deleteApp(${index})">Delete</button>
+                        </div>
+                    `;
+                    appsGrid.appendChild(card);
+                });
+            }
+
+            function saveToLocalStorage() {
+                localStorage.setItem('applications', JSON.stringify(applications));
+            }
+
+            function resetForm() {
+                document.getElementById('company').value = '';
+                document.getElementById('position').value = '';
+                document.getElementById('date').value = '';
+                formStatusButtons.forEach(btn => btn.classList.remove('selected'));
+                formStatusButtons[0].classList.add('selected');
+                selectedStatus = 'Applied';
+                submitBtn.textContent = 'Add Application';
+                currentEditIndex = -1;
+            }
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                const company = document.getElementById('company').value;
+                const position = document.getElementById('position').value;
+                const date = document.getElementById('date').value;
+
+                const app = { company, position, date, status: selectedStatus };
+
+                if (currentEditIndex === -1) {
+                    applications.push(app);
+                } else {
+                    applications[currentEditIndex] = app;
+                }
+
+                saveToLocalStorage();
+                renderCards();
+                resetForm();
+            });
+
+            window.showStatusModal = function(index) {
+                currentStatusIndex = index;
+                const app = applications[index];
+                modalStatusButtons.forEach(btn => {
+                    if (btn.dataset.status === app.status) {
+                        btn.classList.add('selected');
+                    } else {
+                        btn.classList.remove('selected');
+                    }
+                });
+                statusModal.showModal();
+            };
+
+            window.updateStatus = function() {
+                const selectedBtn = statusModal.querySelector('.status-button.selected');
+                if (selectedBtn) {
+                    applications[currentStatusIndex].status = selectedBtn.dataset.status;
+                    saveToLocalStorage();
+                    renderCards();
+                }
+                statusModal.close();
+            };
+
+            window.deleteApp = function(index) {
+                if (confirm('Are you sure you want to delete this application?')) {
+                    applications.splice(index, 1);
+                    saveToLocalStorage();
+                    renderCards();
+                }
+            };
+
+            renderCards();
+        });
+    </script>
+</body>
+</html>
